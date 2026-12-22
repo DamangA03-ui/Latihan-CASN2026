@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Latihan SKD CPNS</title>
+<meta name="claude:search" content="Website latihan soal SKD CPNS gratis dengan subtes TWK, TIU, dan TKP. Ada timer, skor per subtes, dan pembahasan. Mirip tryout CAT CPNS versi mini.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--fg:#1b1f24;--card:#fff;--mut:#5c6670;--acc:#1f6feb;--ok:#1a7f37;--bad:#cf222e;--bd:#d8dde3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1318;--fg:#e8ecf0;--card:#1a2028;--mut:#9aa5b1;--acc:#58a6ff;--ok:#3fb950;--bad:#f85149;--bd:#2d3640;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1318;--fg:#e8ecf0;--card:#1a2028;--mut:#9aa5b1;--acc:#58a6ff;--ok:#3fb950;--bad:#f85149;--bd:#2d3640;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{max-width:680px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0}h2{font-size:1.15rem;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:12px 0}
+.mut{color:var(--mut);font-size:.9rem}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin:8px 0}
+.btn:hover{border-color:var(--acc)}
+.btn.sel{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.btn.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.pri{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+.sec{background:transparent;border:1px solid var(--bd);border-radius:10px;padding:10px 18px}
+.row{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;background:var(--acc);color:#fff;border-radius:6px;padding:2px 8px}
+.timer{font-variant-numeric:tabular-nums;font-weight:700}
+.bar{height:6px;background:var(--bd);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.sc{font-size:1.6rem;font-weight:700}
+</style></head><body><div id="app"></div>
+<script>
+// Soal dimuat dari soal.json. Soal dengan field tgl baru tampil mulai tanggal itu.
+let Q=[];
+const NM={TWK:'Tes Wawasan Kebangsaan',TIU:'Tes Intelegensia Umum',TKP:'Tes Karakteristik Pribadi'};
+const app=document.getElementById('app');let L=[],i=0,A=[],end=0,tm=null;
+const $=id=>document.getElementById(id);
+function home(){clearInterval(tm);
+const F=Q.filter(x=>!LVL||x.l==LVL);const n=s=>F.filter(x=>x.s==s).length;
+app.innerHTML=`<h1>Latihan SKD CPNS</h1><p class="mut">Gratis, tanpa login. Soal disusun mengikuti kisi-kisi umum SKD yang dipublikasikan instansi: TWK, TIU, dan TKP.</p>
+<div class="card"><h2>Pilih latihan</h2>
+<button class="btn" onclick="daily()"><b>Soal hari ini</b><br><span class="mut">10 soal (3 TWK, 3 TIU, 4 TKP) · berganti tiap hari · runtutan: ${sk()} hari</span></button><p class="mut" style="margin:0 0 6px">Tingkat kesulitan:</p><div class="row" style="justify-content:flex-start;margin-bottom:8px">${['','Mudah','Sedang','Sulit'].map(v=>`<button class="${LVL==v?'pri':'sec'}" onclick="LVL='${v}';home()">${v||'Semua'}</button>`).join('')}</div><button class="btn" onclick="start()"><b>Simulasi campuran</b><br><span class="mut">${F.length} soal · semua subtes · ada timer</span></button><button class="btn" onclick="start(0,0,1)"><b>Simulasi ketat</b><br><span class="mut">${F.length} soal diacak antar subtes · timer berjalan · tidak bisa kembali ke soal sebelumnya</span></button><p id="msg" class="mut"></p>
+</div>${['TWK','TIU','TKP'].map(s=>`<div class="card"><h2>${s} · ${NM[s]}</h2><button class="btn" onclick="start('${s}')"><b>Semua topik</b> <span class="mut">· ${n(s)} soal</span></button>${[...new Set(F.filter(x=>x.s==s).map(x=>x.t))].map(t=>`<button class="btn" onclick="start('${s}','${t}')">${t} <span class="mut">· ${F.filter(x=>x.s==s&&x.t==t).length} soal</span></button>`).join('')}</div>`).join('')}
+<div class="card mut"><b>Tentang SKD asli:</b> 110 soal dalam 100 menit (TWK 30, TIU 35, TKP 45). TWK dan TIU bernilai 5 untuk jawaban benar; TKP bernilai 1–5 per opsi. Ketentuan 2026 (KepmenPANRB 674/2026): nilai maksimal 550; ambang batas kebutuhan umum TWK 65, TIU 80, TKP 166, total minimal 311 (bisa berbeda untuk formasi tertentu). Jawaban salah atau kosong di TWK dan TIU bernilai 0, TKP kosong juga 0. Selalu cek pengumuman resmi instansi dan portal SSCASN. Latihan ini hanya sarana belajar dengan soal buatan sendiri, bukan bocoran soal asli.</div>`}
+let LVL='',STR=false,DLY=false;function dk(o){const d=new Date(Date.now()-o*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}function streak(){try{return JSON.parse(localStorage.getItem('skd_streak'))||{n:0,d:''}}catch(e){return{n:0,d:''}}}function sk(){const g=streak();return(g.d==dk(0)||g.d==dk(1))?g.n:0}function daily(){const dn=Math.floor(new Date(dk(0)).getTime()/864e5);L=[];[['TWK',3],['TIU',3],['TKP',4]].forEach(([s,c])=>{const P=Q.filter(x=>x.s==s);for(let k=0;k<c;k++)L.push(P[(dn*c+k)%P.length])});DLY=true;STR=false;i=0;A=[];end=Date.now()+9*60000;clearInterval(tm);tm=setInterval(tick,500);quiz()}function start(s,t,st){DLY=false;L=Q.filter(x=>(!s||x.s==s)&&(!t||x.t==t)&&(!LVL||x.l==LVL));STR=!!st;if(STR)L.sort(()=>Math.random()-.5);if(!L.length){const m=$('msg');if(m)m.textContent='Tidak ada soal untuk pilihan ini.';return}i=0;A=[];end=Date.now()+Math.ceil(L.length*0.9)*60000;clearInterval(tm);tm=setInterval(tick,500);quiz()}
+function tick(){const t=Math.max(0,Math.round((end-Date.now())/1000));const e=$('t');if(e)e.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');if(t<=0)finish()}
+function quiz(){const x=L[i];
+app.innerHTML=`<div class="row"><span class="tag">${x.s} · ${x.t} · ${x.l}</span><span class="timer" id="t"></span></div>
+<div class="bar" style="margin:10px 0"><i style="width:${(i+1)/L.length*100}%"></i></div>
+<div class="card"><p class="mut">Soal ${i+1} dari ${L.length} · terjawab ${A.filter(v=>v!==undefined).length}</p><h2>${x.q}</h2>
+${x.o.map((t,k)=>`<button class="btn ${A[i]===k?'sel':''}" onclick="pick(${k})">${'ABCDE'[k]}. ${t}</button>`).join('')}</div>
+<div class="row"><button class="sec" onclick="go(-1)" ${i&&!STR?'':'disabled'}>Sebelumnya</button>
+${i<L.length-1?'<button class="pri" onclick="go(1)">Berikutnya</button>':'<button class="pri" onclick="finish()">Selesai</button>'}</div>`;tick()}
+function pick(k){A[i]=k;quiz()}
+function go(d){i+=d;quiz()}
+function sc(x,k){return k===undefined?0:x.p?x.p[k]:(k===x.a?5:0)}
+function finish(){clearInterval(tm);const r={};if(DLY){try{const g=streak();if(g.d!=dk(0))localStorage.setItem('skd_streak',JSON.stringify({n:g.d==dk(1)?g.n+1:1,d:dk(0)}))}catch(e){}}
+L.forEach((x,k)=>{r[x.s]=r[x.s]||{n:0,b:0,s:0,m:0};const o=r[x.s];o.n++;o.s+=sc(x,A[k]);o.m+=5;if(!x.p&&A[k]===x.a)o.b++});
+app.innerHTML=`<h1>Hasil latihan</h1>${Object.keys(r).map(s=>`<div class="card"><span class="tag">${s}</span> ${NM[s]}<div class="sc">${r[s].s} <span class="mut">/ ${r[s].m}</span></div><span class="mut">${s=='TKP'?'Skor dihitung dari bobot 1–5 tiap jawaban':r[s].b+' benar dari '+r[s].n+' soal'}</span></div>`).join('')}
+<div class="row"><button class="pri" onclick="review()">Lihat pembahasan</button><button class="sec" onclick="home()">Menu utama</button></div>`}
+function review(){app.innerHTML=`<h1>Pembahasan</h1>`+L.map((x,k)=>`<div class="card"><span class="tag">${x.s}</span> <b>${k+1}.</b> ${x.q}
+${x.o.map((t,j)=>{const best=x.p?x.p[j]==5:j==x.a;const c=best?'ok':(A[k]===j?'bad':'');return `<div class="btn ${c}" style="cursor:default">${'ABCDE'[j]}. ${t}${x.p?` <span class="mut">(skor ${x.p[j]})</span>`:''}${A[k]===j?' ← jawabanmu':''}</div>`}).join('')}
+${A[k]===undefined?'<p class="mut">Tidak dijawab.</p>':''}<p class="mut">🛠️ <b>Cara mengerjakan:</b> ${x.c}</p><p class="mut">💡 ${x.e}</p></div>`).join('')+`<button class="pri" onclick="home()">Menu utama</button>`}
+fetch('soal.json').then(r=>r.json()).then(d=>{const t=dk(0);Q=d.filter(x=>!x.tgl||x.tgl<=t);home()}).catch(()=>{app.innerHTML='<p class="mut">Gagal memuat soal.json. Pastikan file ada di folder yang sama dan dibuka lewat alamat web.</p>'});
+</script></body></html>

@@ -1,0 +1,25 @@
+name: Soal harian
+on:
+  schedule:
+    - cron: '0 0 * * *'   # tiap hari 00.00 UTC = 07.00 WIB
+  workflow_dispatch:       # bisa dijalankan manual dari tab Actions
+permissions:
+  contents: write
+  models: read
+jobs:
+  buat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buat soal baru
+        run: node scripts/buat-soal.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUTO_PUBLISH: 'false'   # ganti 'true' agar soal langsung tayang tanpa diperiksa
+      - name: Simpan perubahan
+        run: |
+          git config user.name "soal-bot"
+          git config user.email "soal-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Soal baru $(date -u +%F)"
+          git push
