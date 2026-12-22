@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Buat soal baru
-        run: node scripts/buat-soal.js
+        run: node buat-soal.js
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AUTO_PUBLISH: 'false'   # ganti 'true' agar soal langsung tayang tanpa diperiksa
